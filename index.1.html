@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CHS School Day Off Checker 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:   #0a1f44;
+      --navy2:  #122d63;
+      --navy3:  #1a3d7c;
+      --white:  #ffffff;
+      --offwhite: #f4f7fb;
+      --accent: #2255b4;
+      --light-blue: #dce8ff;
+      --text:   #0a1f44;
+      --muted:  #6b82a8;
+      --green:  #1a7a4a;
+      --green-bg: #e6f5ee;
+      --red:    #a81a1a;
+      --red-bg: #fdeaea;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--offwhite);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--navy);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(10,31,68,.35);
+    }
+
+    .logo-icon {
+      width: 46px; height: 46px;
+      background: var(--white);
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      color: #7fa3d8;
+      margin-top: 2px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 820px;
+      margin: 50px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ── SEARCH CARD ── */
+    .search-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 40px rgba(10,31,68,.10);
+      border: 1px solid #dce8ff;
+    }
+
+    .search-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .search-card .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="date"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 14px 18px;
+      border: 2px solid var(--light-blue);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      color: var(--navy);
+      background: var(--offwhite);
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    input[type="date"]:focus {
+      border-color: var(--accent);
+      background: var(--white);
+    }
+
+    button.check-btn {
+      padding: 14px 32px;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      white-space: nowrap;
+    }
+
+    button.check-btn:hover  { background: var(--navy3); }
+    button.check-btn:active { transform: scale(.97); }
+
+    /* ── RESULT BOX ── */
+    #result {
+      margin-top: 28px;
+      border-radius: 14px;
+      padding: 22px 26px;
+      display: none;
+      animation: fadeIn .3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #result.day-off {
+      background: var(--green-bg);
+      border: 2px solid #7ecba0;
+    }
+
+    #result.school-day {
+      background: #eef2fa;
+      border: 2px solid #b0c4e8;
+    }
+
+    #result.weekend {
+      background: #fff8e6;
+      border: 2px solid #f0d080;
+    }
+
+    .result-emoji { font-size: 2.2rem; margin-bottom: 8px; }
+
+    .result-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .result-title.green { color: var(--green); }
+    .result-title.blue  { color: var(--accent); }
+    .result-title.gold  { color: #8a6a00; }
+
+    .result-desc { font-size: 0.92rem; color: #444; }
+
+    /* ── HOLIDAY LIST ── */
+    .holiday-section {
+      margin-top: 44px;
+    }
+
+    .holiday-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--navy);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .holiday-section h3 span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--navy);
+      color: var(--white);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .holiday-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .holiday-item {
+      background: var(--white);
+      border: 1px solid var(--light-blue);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: box-shadow .2s, transform .15s;
+      cursor: default;
+    }
+
+    .holiday-item:hover {
+      box-shadow: 0 6px 22px rgba(10,31,68,.12);
+      transform: translateY(-2px);
+    }
+
+    .holiday-date-badge {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 8px 12px;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 54px;
+    }
+
+    .holiday-date-badge .day-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .holiday-date-badge .month-abbr {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .holiday-info .hname {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--navy);
+    }
+
+    .holiday-info .hday {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 30px;
+      border-top: 1px solid #dce8ff;
+      background: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">
+    <img src="chslogo.png" alt="School Logo">
+    </div>
+  <div>
+    <h1>CHS School Day Off Checker</h1>
+    <p>Academic Year 2026 — Student Holiday Finder</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- SEARCH CARD -->
+  <div class="search-card">
+    <h2>Check Your Date</h2>
+    <p class="subtitle">Enter any date to find out if it's a school holiday, weekend, or regular school day.</p>
+
+    <div class="input-row">
+      <input type="date" id="dateInput" min="2026-01-01" max="2026-12-31" value="2026-06-14"/>
+      <button class="check-btn" onclick="checkDate()">🔍 Check Date</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <!-- HOLIDAY LIST -->
+  <div class="holiday-section">
+    <h3>All Holidays This Year <span>2026</span></h3>
+    <div class="holiday-grid" id="holidayGrid"></div>
+  </div>
+
+</main>
+
+<footer>
+  Built for school use · Academic Year 2026 · 🏫
+</footer>
+
+<script>
+  // ── HOLIDAY DATA ──
+  // Add or remove holidays here as needed!
+  const holidays = [
+    { date: "2026-01-01", name: "New Year's Day",          emoji: "🎆" },
+    { date: "2026-02-04", name: "Makha Bucha Day",         emoji: "🙏" },
+    { date: "2026-04-06", name: "Chakri Memorial Day",     emoji: "👑" },
+    { date: "2026-04-13", name: "Songkran Festival",       emoji: "💦" },
+    { date: "2026-04-14", name: "Songkran Holiday",        emoji: "💦" },
+    { date: "2026-04-15", name: "Songkran Holiday",        emoji: "💦" },
+    { date: "2026-05-01", name: "Labour Day",              emoji: "⚒️" },
+    { date: "2026-05-04", name: "Coronation Day",          emoji: "👑" },
+    { date: "2026-06-03", name: "Queen's Birthday",        emoji: "🌸" },
+    { date: "2026-06-14", name: "Visakha Bucha Day",       emoji: "🙏" },  // ← your example
+    { date: "2026-07-28", name: "King's Birthday",         emoji: "👑" },
+    { date: "2026-08-12", name: "Mother's Day",            emoji: "💐" },
+    { date: "2026-09-15", name: "Mid-term Break",          emoji: "📚" },  // ← your example
+    { date: "2026-10-13", name: "Memorial Day",            emoji: "🕯️" },
+    { date: "2026-10-23", name: "Chulalongkorn Day",       emoji: "🌹" },
+    { date: "2026-12-05", name: "Father's Day",            emoji: "🎗️" },
+    { date: "2026-12-10", name: "Constitution Day",        emoji: "📜" },
+    { date: "2026-12-31", name: "New Year's Eve",          emoji: "🎉" },
+  ];
+
+  const holidayMap = {};
+  holidays.forEach(h => { holidayMap[h.date] = h; });
+
+  const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  // ── CHECK DATE ──
+  function checkDate() {
+    const input = document.getElementById("dateInput").value;
+    const resultEl = document.getElementById("result");
+
+    if (!input) {
+      resultEl.style.display = "none";
+      return;
+    }
+
+    const [y, m, d] = input.split("-").map(Number);
+    const date = new Date(y, m - 1, d);
+    const dayOfWeek = date.getDay(); // 0=Sun, 6=Sat
+    const formatted = `${DAYS[dayOfWeek]}, ${d} ${MONTHS[m-1]} ${y}`;
+
+    resultEl.style.display = "block";
+    resultEl.style.animation = "none";
+    void resultEl.offsetWidth; // reflow to restart animation
+    resultEl.style.animation = "";
+
+    if (holidayMap[input]) {
+      const h = holidayMap[input];
+      resultEl.className = "day-off";
+      resultEl.innerHTML = `
+        <div class="result-emoji">${h.emoji}</div>
+        <div class="result-title green">🎉 Day Off! — ${h.name}</div>
+        <div class="result-desc">${formatted} is a public holiday. No school!</div>
+      `;
+    } else if (dayOfWeek === 0 || dayOfWeek === 6) {
+      resultEl.className = "weekend";
+      resultEl.innerHTML = `
+        <div class="result-emoji">😴</div>
+        <div class="result-title gold">Weekend — No School</div>
+        <div class="result-desc">${formatted} falls on a weekend. Enjoy your rest!</div>
+      `;
+    } else {
+      resultEl.className = "school-day";
+      resultEl.innerHTML = `
+        <div class="result-emoji">📖</div>
+        <div class="result-title blue">Regular School Day</div>
+        <div class="result-desc">${formatted} is a normal school day. Don't forget your homework!</div>
+      `;
+    }
+  }
+
+  // ── BUILD HOLIDAY GRID ──
+  function buildGrid() {
+    const grid = document.getElementById("holidayGrid");
+    holidays.forEach(h => {
+      const [y, m, d] = h.date.split("-").map(Number);
+      const date = new Date(y, m - 1, d);
+      const dayName = DAYS[date.getDay()];
+      grid.innerHTML += `
+        <div class="holiday-item">
+          <div class="holiday-date-badge">
+            <div class="day-num">${String(d).padStart(2,'0')}</div>
+            <div class="month-abbr">${MONTHS[m-1]}</div>
+          </div>
+          <div class="holiday-info">
+            <div class="hname">${h.emoji} ${h.name}</div>
+            <div class="hday">${dayName}</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  buildGrid();
+
+  // Auto-check the default date on load
+  checkDate();
+</script>
+
+</body>
+</html>
